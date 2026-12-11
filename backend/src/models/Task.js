@@ -1,5 +1,11 @@
 const mongoose = require("mongoose");
 
+const {
+    TASK_STATUS,
+    TASK_PRIORITIES,
+    TASK_CATEGORIES
+} = require("../constants/taskOptions");
+
 const taskSchema = new mongoose.Schema({
     title: {
         type: String,
@@ -16,10 +22,26 @@ const taskSchema = new mongoose.Schema({
     status: {
         type: String,
         enum: {
-            values: ["pendente", "concluída"],
+            values: TASK_STATUS,
             message: "Status inválido"
         },
         default: "pendente"
+    },
+    priority: {
+        type: String,
+        enum: {
+            values: TASK_PRIORITIES,
+            message: "Prioridade inválida"
+        },
+        default: "média"
+    },
+    category: {
+        type: String,
+        enum: {
+            values: TASK_CATEGORIES,
+            message: "Categoria inválida"
+        },
+        default: "outros"
     },
     user: {
         type: mongoose.Schema.Types.ObjectId,

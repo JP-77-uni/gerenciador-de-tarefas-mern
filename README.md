@@ -1,3 +1,4 @@
+# Gerenciador de Tarefas — MERN Stack
 # TaskFlow — Gerenciador de Tarefas MERN
 
 Aplicação web de gerenciamento de tarefas com autenticação de usuários, desenvolvida como trabalho final da disciplina de Desenvolvimento Web, utilizando a stack MERN (MongoDB, Express, React e Node.js).
@@ -40,8 +41,23 @@ Cada usuário possui acesso exclusivamente às suas próprias tarefas, com funci
 
 As versões apresentadas correspondem às dependências declaradas nos arquivos `package.json`.
 
+### Infraestrutura
+- Docker
+- Docker Compose
+- Nginx
+
 ## Funcionalidades
 
+- Cadastro de usuários.
+- Login com autenticação JWT.
+- Criptografia de senhas utilizando bcrypt.
+- Criação, listagem, edição e exclusão de tarefas.
+- Alteração de status (pendente ou concluída).
+- Prioridades: baixa, média e alta.
+- Categorias: pessoal, trabalho, estudos e outros.
+- Busca por título e descrição.
+- Filtros por status, prioridade e categoria.
+- Separação das tarefas por usuário.
 ### Autenticação de usuários
 
 - Cadastro de novos usuários com nome, email e senha.
@@ -89,6 +105,7 @@ gerenciador-de-tarefas-mern/
 │
 ├── backend/
 │   ├── src/
+│   │   ├── constants/
 │   │   ├── controllers/
 │   │   │   ├── authController.js
 │   │   │   └── taskController.js
@@ -106,6 +123,7 @@ gerenciador-de-tarefas-mern/
 │   │       └── taskRoutes.js
 │   │
 │   ├── .env.example
+│   ├── Dockerfile
 │   ├── .gitignore
 │   ├── package.json
 │   ├── package-lock.json
@@ -117,6 +135,7 @@ gerenciador-de-tarefas-mern/
 │   │   └── icons.svg
 │   │
 │   ├── src/
+│   │   ├── constants/
 │   │   ├── pages/
 │   │   │   ├── Cadastro.jsx
 │   │   │   ├── Dashboard.jsx
@@ -130,6 +149,10 @@ gerenciador-de-tarefas-mern/
 │   │   ├── App.jsx
 │   │   ├── index.css
 │   │   └── main.jsx
+│   ├── .env.example
+│   ├── Dockerfile
+│   ├── nginx.conf
+│   └── package.json
 │   │
 │   ├── .gitignore
 │   ├── .oxlintrc.json
@@ -143,6 +166,8 @@ gerenciador-de-tarefas-mern/
 │   └── globals/
 │       └── workspace.globals.yaml
 │
+├── .env.example
+├── docker-compose.yml
 └── README.md
 ```
 
@@ -165,6 +190,62 @@ gerenciador-de-tarefas-mern/
 - `index.css`: estilos da aplicação.
 - `vite.config.js`: configuração do Vite.
 
+Para executar com Docker:
+
+- Docker Desktop (ou Docker Engine com Docker Compose).
+- Git.
+
+Para executar sem Docker:
+
+- Node.js 20.19 ou superior.
+- npm.
+- Conta no MongoDB Atlas ou MongoDB instalado localmente.
+- Git.
+
+## Executando com Docker
+
+Na raiz do projeto, crie o arquivo `.env`:
+
+```bash
+cp .env.example .env
+```
+
+Gere uma chave secreta e informe no campo `JWT_SECRET` do `.env`:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+Suba os containers:
+
+```bash
+docker compose up --build
+```
+
+Acesse:
+
+- Aplicação: http://localhost:8080
+- API: http://localhost:3000/api/health
+
+Para parar:
+
+```bash
+docker compose down
+```
+
+Para parar e apagar também os dados do banco:
+
+```bash
+docker compose down -v
+```
+
+Observações:
+
+- O MongoDB roda em um container próprio, com os dados em um volume.
+- Para usar o MongoDB Atlas, defina `MONGODB_URI` no `.env` e libere o seu IP em Network Access no Atlas.
+- O nginx do front encaminha as chamadas `/api` para o back-end.
+
+## Instalação sem Docker
 ## Pré-requisitos
 
 Antes de iniciar a instalação, é necessário possuir:
@@ -270,6 +351,7 @@ Instale as dependências:
 npm install
 ```
 
+Crie o arquivo `.env` a partir do exemplo:
 Crie o arquivo `.env` utilizando o arquivo de exemplo disponibilizado no repositório.
 
 No Windows PowerShell:
@@ -375,8 +457,10 @@ Instale as dependências:
 
 ```bash
 npm install
+cp .env.example .env
 ```
 
+O arquivo `.env` deve conter:
 O front-end não possui um arquivo `.env.example` no repositório.
 
 A API utiliza a seguinte configuração:
@@ -448,6 +532,27 @@ As rotas de autenticação não exigem token JWT.
 | POST | `/api/auth/register` | Cadastro de usuário |
 | POST | `/api/auth/login` | Login de usuário |
 
+As rotas de tarefas exigem o header `Authorization: Bearer <token>`.
+
+## Campos da tarefa
+
+| Campo | Valores | Padrão |
+|---|---|---|
+| title | texto de até 100 caracteres (obrigatório) | — |
+| description | texto de até 500 caracteres | vazio |
+| status | pendente, concluída | pendente |
+| priority | baixa, média, alta | média |
+| category | pessoal, trabalho, estudos, outros | outros |
+
+## Segurança
+
+- Senhas armazenadas com hash bcrypt.
+- Autenticação utilizando JWT.
+- Rotas de tarefas protegidas.
+- Validação dos dados recebidos.
+- CORS configurado.
+- Variáveis sensíveis armazenadas em arquivos .env, que não são versionados.
+- Cada usuário acessa somente suas próprias tarefas.
 **POST `/api/auth/register`**
 
 Corpo esperado:
@@ -960,8 +1065,11 @@ Esse teste permite verificar o isolamento dos dados implementado nas consultas d
 
 O TaskFlow foi desenvolvido para atender aos requisitos de um sistema web de gerenciamento de tarefas com autenticação, utilizando a arquitetura MERN.
 
+- Users: informações dos usuários.
+- Tasks: tarefas relacionadas aos usuários, com título, descrição, status, prioridade e categoria.
 A aplicação integra uma interface React, uma API REST desenvolvida com Node.js e Express e persistência de dados em MongoDB por meio do Mongoose.
 
 O projeto contempla cadastro e autenticação de usuários, operações CRUD, relacionamento entre usuários e tarefas, validação de dados e mecanismos básicos de segurança.
 
+Juan Carlos Ribeiro Vieira e João Pedro de Melo Bezerra.
 O objetivo é oferecer uma aplicação funcional, organizada e acessível, permitindo que cada usuário gerencie suas próprias tarefas de maneira simples e independente.
