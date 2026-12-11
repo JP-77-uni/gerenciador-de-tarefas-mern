@@ -1,6 +1,12 @@
 const mongoose = require("mongoose");
 const Task = require("../models/Task");
 
+const {
+    TASK_STATUS,
+    TASK_PRIORITIES,
+    TASK_CATEGORIES
+} = require("../constants/taskOptions");
+
 const sanitizeText = (value) => {
     return value
         .replace(/<[^>]*>/g, "")
@@ -10,7 +16,7 @@ const sanitizeText = (value) => {
 
 const createTask = async (req, res, next) => {
     try {
-        const { title, description, status } = req.body;
+        const { title, description, status, priority, category } = req.body;
 
         if (
             typeof title !== "string" ||
@@ -32,10 +38,28 @@ const createTask = async (req, res, next) => {
 
         if (
             status !== undefined &&
-            !["pendente", "concluída"].includes(status)
+            !TASK_STATUS.includes(status)
         ) {
             return res.status(400).json({
                 message: "Status inválido"
+            });
+        }
+
+        if (
+            priority !== undefined &&
+            !TASK_PRIORITIES.includes(priority)
+        ) {
+            return res.status(400).json({
+                message: "Prioridade inválida"
+            });
+        }
+
+        if (
+            category !== undefined &&
+            !TASK_CATEGORIES.includes(category)
+        ) {
+            return res.status(400).json({
+                message: "Categoria inválida"
             });
         }
 
@@ -43,6 +67,8 @@ const createTask = async (req, res, next) => {
             title: sanitizeText(title),
             description: sanitizeText(description || ""),
             status: status || "pendente",
+            priority: priority || "média",
+            category: category || "outros",
             user: req.userId
         });
 
@@ -69,7 +95,7 @@ const getTasks = async (req, res, next) => {
 const updateTask = async (req, res, next) => {
     try {
         const { id } = req.params;
-        const { title, description, status } = req.body;
+        const { title, description, status, priority, category } = req.body;
 
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
@@ -100,13 +126,33 @@ const updateTask = async (req, res, next) => {
         }
 
         if (status !== undefined) {
-            if (!["pendente", "concluída"].includes(status)) {
+            if (!TASK_STATUS.includes(status)) {
                 return res.status(400).json({
                     message: "Status inválido"
                 });
             }
 
             updates.status = status;
+        }
+
+        if (priority !== undefined) {
+            if (!TASK_PRIORITIES.includes(priority)) {
+                return res.status(400).json({
+                    message: "Prioridade inválida"
+                });
+            }
+
+            updates.priority = priority;
+        }
+
+        if (category !== undefined) {
+            if (!TASK_CATEGORIES.includes(category)) {
+                return res.status(400).json({
+                    message: "Categoria inválida"
+                });
+            }
+
+            updates.category = category;
         }
 
         if (Object.keys(updates).length === 0) {
