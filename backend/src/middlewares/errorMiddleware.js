@@ -1,4 +1,10 @@
 const errorMiddleware = (error, req, res, next) => {
+    if (error.type === "entity.too.large" || error.status === 413 || error.statusCode === 413) {
+        return res.status(413).json({
+            message: "O corpo da requisição excede o limite de 10 KB"
+        });
+    }
+
     if (error.name === "ValidationError") {
         return res.status(400).json({
             message: Object.values(error.errors)
