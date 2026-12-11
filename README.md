@@ -1,4 +1,3 @@
-# Gerenciador de Tarefas — MERN Stack
 # TaskFlow — Gerenciador de Tarefas MERN
 
 Aplicação web de gerenciamento de tarefas com autenticação de usuários, desenvolvida como trabalho final da disciplina de Desenvolvimento Web, utilizando a stack MERN (MongoDB, Express, React e Node.js).
@@ -460,8 +459,7 @@ npm install
 cp .env.example .env
 ```
 
-O arquivo `.env` deve conter:
-O front-end não possui um arquivo `.env.example` no repositório.
+O repositório disponibiliza `frontend/.env.example` com a variável `VITE_API_URL` para configurar o endereço da API.
 
 A API utiliza a seguinte configuração:
 
@@ -544,15 +542,6 @@ As rotas de tarefas exigem o header `Authorization: Bearer <token>`.
 | priority | baixa, média, alta | média |
 | category | pessoal, trabalho, estudos, outros | outros |
 
-## Segurança
-
-- Senhas armazenadas com hash bcrypt.
-- Autenticação utilizando JWT.
-- Rotas de tarefas protegidas.
-- Validação dos dados recebidos.
-- CORS configurado.
-- Variáveis sensíveis armazenadas em arquivos .env, que não são versionados.
-- Cada usuário acessa somente suas próprias tarefas.
 **POST `/api/auth/register`**
 
 Corpo esperado:
@@ -1051,7 +1040,7 @@ Esse teste permite verificar o isolamento dos dados implementado nas consultas d
 
 - O back-end precisa estar conectado ao MongoDB para iniciar o servidor.
 - O arquivo `backend/.env` deve ser criado localmente a partir de `backend/.env.example`.
-- O front-end não possui `.env.example`; a variável `VITE_API_URL` é opcional quando utilizada a configuração padrão.
+- O front-end disponibiliza `frontend/.env.example` com a configuração padrão de `VITE_API_URL`.
 - O endereço padrão da API é `http://localhost:3000/api`.
 - O endereço padrão do front-end é `http://localhost:5173`.
 - O back-end e o front-end devem permanecer em execução simultaneamente.
